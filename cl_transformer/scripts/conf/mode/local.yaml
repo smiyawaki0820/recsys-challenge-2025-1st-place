@@ -1,0 +1,13 @@
+# @package _global_
+
+name: local
+
+split:
+  do_train: true
+  do_pred: true
+  train:
+    input_end_datetime: "2022-09-15 00:00:00"
+    target_end_datetime: "2022-10-13 00:00:00"
+    include_irrelevant: true
+  pred:
+    input_end_datetime: "2022-10-13 00:00:00"

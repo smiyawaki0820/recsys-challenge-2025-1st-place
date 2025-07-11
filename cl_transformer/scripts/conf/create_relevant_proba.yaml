@@ -1,0 +1,56 @@
+defaults:
+  - default
+  - _self_
+
+end_datetime: "2022-11-10 00:00:00"
+
+mapper:
+  page_visit_path: ./input/ubc_data/page_visit.parquet
+  product_buy_path: ./input/ubc_data/product_buy.parquet
+  product_properties_path: ./input/ubc_data/product_properties.parquet
+  propensity_category_path: ./input/ubc_data/target/propensity_category.npy
+  propensity_sku_path: ./input/ubc_data/target/propensity_sku.npy
+  url:
+    min_cnt: 1000
+    min_uu: 100
+  sku:
+    min_cnt: null
+    min_uu: 10
+  category:
+    min_cnt: null
+    min_uu: null
+
+data:
+  event_data_path: ./output/client_events.parquet
+  product_properties_path: ./input/ubc_data/product_properties.parquet
+  relevant_client_ids_path: ./input/ubc_data/input/relevant_clients.npy
+  sampling: 1.0
+
+max_length: 256
+batch_size: 32
+val_batch_size: 256
+pred_batch_size: 256
+num_workers: 12
+
+ple:
+  end_datetime: "2022-11-10 00:00:00"
+  num_timestamp_bins: 256
+
+model:
+  dim_event_embed: 32
+  dim_sku_embed: 512
+  dim_url_embed: 512
+  dim_category_embed: 512
+  dim_timestamp: 256
+  embed_dim: 512
+  num_heads: 8
+  dim_feedforward: 2048
+  dropout: 0.0
+  activation: "relu"
+  num_encoder_layers: 1
+  head_type: "linear"
+
+max_epochs: 3
+lr: 0.0001
+weight_decay: 0.00001
+fast_dev_run: false

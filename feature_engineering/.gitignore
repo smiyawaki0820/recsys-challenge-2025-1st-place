@@ -1,0 +1,8 @@
+__pycache__/
+sub_input/*
+!sub_input/.gitkeep
+input/*
+!input/.gitkeep
+result/*
+!result/.gitkeep
+.virtual_documents/*

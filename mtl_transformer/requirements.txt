@@ -1,0 +1,12 @@
+numpy
+pandas==2.2.3
+lightning==2.2.4
+torch==2.5
+torchmetrics==1.3.2
+tqdm==4.65.0
+neptune
+rich
+pyarrow==19.0.1
+polars
+wandb
+python-dotenv

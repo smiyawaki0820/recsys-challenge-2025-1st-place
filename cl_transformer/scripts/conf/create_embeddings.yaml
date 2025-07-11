@@ -1,0 +1,133 @@
+defaults:
+  - default
+  - _self_
+  - mode: submission
+
+split:
+  do_train: true
+  do_pred: true
+  train:
+    input_end_datetime: "2022-09-15 00:00:00"
+    target_end_datetime: "2022-10-13 00:00:00"
+    include_irrelevant: true
+  pred:
+    input_end_datetime: "2022-10-13 00:00:00"
+
+mapper:
+  page_visit_path: ./input/ubc_data/page_visit.parquet
+  product_buy_path: ./input/ubc_data/product_buy.parquet
+  product_properties_path: ./input/ubc_data/product_properties.parquet
+  propensity_category_path: ./input/ubc_data/target/propensity_category.npy
+  propensity_sku_path: ./input/ubc_data/target/propensity_sku.npy
+  end_datetime: ${split.train.input_end_datetime}
+  url:
+    min_cnt: 1000
+    min_uu: 100
+  sku:
+    min_cnt: null
+    min_uu: 10
+  category:
+    min_cnt: null
+    min_uu: null
+  target:
+    start_datetime: ${split.train.input_end_datetime}
+    end_datetime: ${split.train.target_end_datetime}
+    url:
+      min_cnt: 300
+      min_uu: 30
+    sku:
+      min_cnt: null
+      min_uu: 3
+    category:
+      min_cnt: null
+      min_uu: null
+
+svd:
+  event_data_path: ./output/client_events.parquet
+  end_datetime: ${split.train.input_end_datetime}
+  sku:
+    event_weight_map:
+      0: 2.0 # product_buy: 2.0
+      1: 1.0 # add_cart: 1.0
+    min_n_clients_per_item: 2
+    min_n_items_per_client: 1
+    n_components: 64
+  url:
+    event_weight_map:
+      3: 1.0 # page_visit: 1.0
+    min_n_clients_per_item: 5
+    min_n_items_per_client: 5
+    n_components: 64
+  target:
+    start_datetime: ${split.train.input_end_datetime}
+    end_datetime: ${split.train.target_end_datetime}
+    sku:
+      event_weight_map:
+        0: 2.0 # product_buy: 2.0
+        1: 1.0 # add_cart: 1.0
+      min_n_clients_per_item: 2
+      min_n_items_per_client: 1
+      n_components: 64
+    url:
+      event_weight_map:
+        3: 1.0 # page_visit: 1.0
+      min_n_clients_per_item: 5
+      min_n_items_per_client: 5
+      n_components: 64
+
+data:
+  event_data_path: ./output/client_events.parquet
+  product_properties_path: ./input/ubc_data/product_properties.parquet
+  relevant_client_ids_path: ./input/ubc_data/input/relevant_clients.npy
+  propensity_category_path: ./input/ubc_data/target/propensity_category.npy
+  propensity_sku_path: ./input/ubc_data/target/propensity_sku.npy
+  sampling: 1.0
+  client_weight_path: ./output/create_relevant_proba/client_adversarial_proba.csv
+
+max_length: 256
+batch_size: 512
+pred_batch_size: 512
+num_workers: 12
+
+ple:
+  end_datetime: ${split.train.input_end_datetime}
+  num_timestamp_bins: 256
+
+model:
+  dim_event_embed: 32
+  dim_sku_embed: 512
+  dim_url_embed: 512
+  dim_category_embed: 512
+  dim_timestamp: 256
+  dropout_input: 0.1
+  embed_dim: 512
+  num_heads: 8
+  dim_feedforward: 2048
+  dropout: 0.1
+  activation: "gelu_approx"
+  num_encoder_layers: 2
+  last_embed_dim: 512
+  pretrained: null
+
+model_target:
+  dim_event_embed: 32
+  dim_sku_embed: 512
+  dim_url_embed: 512
+  dim_category_embed: 512
+  dropout_input: 0.0
+  embed_dim: 512
+  num_heads: 8
+  dim_feedforward: 2048
+  dropout: 0.0
+  activation: "gelu_approx"
+  num_encoder_layers: 1
+  last_embed_dim: 512
+
+checkpoint: null
+max_epochs: 3
+optim: radamschedulefree
+lr: 0.0001
+weight_decay: 0.00001
+temperature: 0.02
+fast_dev_run: false
+precision: bf16-mixed

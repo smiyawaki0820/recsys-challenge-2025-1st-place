@@ -1,0 +1,10 @@
+hydra:
+  run:
+    dir: ./output/${hydra.job.name}
+
+defaults:
+  - _self_
+  # You can also set `hydra/job_logging=none` and `hydra/hydra_logging=none` if you do not want Hydra to configure the logging.
+  # https://hydra.cc/docs/tutorials/basic/running_your_app/logging/
+  - override hydra/hydra_logging: disabled
+  - override hydra/job_logging: disabled

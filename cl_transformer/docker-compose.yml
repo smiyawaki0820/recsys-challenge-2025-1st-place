@@ -1,0 +1,17 @@
+services:
+  cl_transformer:
+    build:
+      context: .
+      dockerfile: ./docker/Dockerfile
+    container_name: cl_transformer
+    volumes:
+      - ${PWD}:/working
+    working_dir: /working
+    shm_size: 32gb
+    restart: unless-stopped
+    tty: true
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [ gpu ]
